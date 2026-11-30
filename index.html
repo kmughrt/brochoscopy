@@ -1693,6 +1693,90 @@ body{
   transform:translateY(-1px);
 }
 
+
+/* ===== 登記資料表：單一畫面完整呈現 ===== */
+#recordsPage .table-wrap,
+#recordsPage .register-table-wrap{
+  overflow-x:hidden!important;
+  width:100%!important;
+}
+#recordsPage #registerTable{
+  width:100%!important;
+  min-width:0!important;
+  table-layout:fixed!important;
+  border-collapse:collapse!important;
+}
+#recordsPage #registerTable th,
+#recordsPage #registerTable td{
+  padding:6px 4px!important;
+  font-size:13px!important;
+  line-height:1.28!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+#recordsPage #registerTable .patient-name{
+  font-size:14px!important;
+  font-weight:900!important;
+}
+#recordsPage #registerTable .small{
+  font-size:12px!important;
+  line-height:1.2!important;
+}
+#recordsPage .edit-action-btn{
+  min-width:42px!important;
+  padding:5px 6px!important;
+  font-size:13px!important;
+  line-height:1.15!important;
+}
+#recordsPage #registerTable .action-col{width:4%!important}
+#recordsPage #registerTable .seq{width:3%!important}
+#recordsPage #registerTable .date{width:6%!important}
+#recordsPage #registerTable .ct{width:6%!important}
+#recordsPage #registerTable .exam{width:6%!important}
+#recordsPage #registerTable .source{width:4.5%!important}
+#recordsPage #registerTable .bed{width:4.5%!important}
+#recordsPage #registerTable .chart{width:6%!important}
+#recordsPage #registerTable .name{width:6%!important}
+#recordsPage #registerTable .short{width:4.2%!important}
+#recordsPage #registerTable .consent{width:5.4%!important}
+#recordsPage #registerTable .item{width:5.5%!important}
+#recordsPage #registerTable .staff{width:5.3%!important}
+#recordsPage #registerTable .memo{width:6.2%!important}
+#recordsPage > .card{
+  padding:12px!important;
+}
+#recordsPage .summary-bar{
+  margin-bottom:10px!important;
+}
+@media(min-width:1700px){
+  #recordsPage #registerTable th,
+  #recordsPage #registerTable td{
+    font-size:14px!important;
+    padding:7px 5px!important;
+  }
+  #recordsPage #registerTable .patient-name{
+    font-size:15px!important;
+  }
+}
+@media(max-width:1400px){
+  #recordsPage #registerTable th,
+  #recordsPage #registerTable td{
+    font-size:11.5px!important;
+    padding:5px 3px!important;
+  }
+  #recordsPage #registerTable .patient-name{
+    font-size:12.5px!important;
+  }
+  #recordsPage .edit-action-btn{
+    min-width:36px!important;
+    font-size:11.5px!important;
+    padding:4px 4px!important;
+  }
+}
+
 </style>
 </head>
 <body>
