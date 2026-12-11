@@ -1892,6 +1892,7 @@ body{
             <option>陳家閔</option>
             <option>馬瑞陽</option>
             <option>許恩齊</option>
+            <option>李彥龍</option>
           </select>
         </div>
         <div class="field"><label>執行人員 <span class="required-mark">*</span></label>
@@ -2163,6 +2164,7 @@ body{
             <option value="doctor陳家閔">陳家閔</option>
             <option value="doctor馬瑞陽">馬瑞陽</option>
             <option value="doctor許恩齊">許恩齊</option>
+            <option value="doctor李彥龍">李彥龍</option>
           </optgroup>
           <optgroup label="執行人員">
             <option value="operator蘇淑惠">蘇淑惠</option>
@@ -2897,6 +2899,7 @@ const METRICS={
   "doctor陳家閔":{label:"檢查醫師－陳家閔",match:r=>(r.doctor||"")==="陳家閔",unit:"人"},
   "doctor馬瑞陽":{label:"檢查醫師－馬瑞陽",match:r=>(r.doctor||"")==="馬瑞陽",unit:"人"},
   "doctor許恩齊":{label:"檢查醫師－許恩齊",match:r=>(r.doctor||"")==="許恩齊",unit:"人"},
+  "doctor李彥龍":{label:"檢查醫師－李彥龍",match:r=>(r.doctor||"")==="李彥龍",unit:"人"},
   "operator蘇淑惠":{label:"執行人員－蘇淑惠",match:r=>(r.operator||"")==="蘇淑惠",unit:"人"},
   "operator陳懷恩":{label:"執行人員－陳懷恩",match:r=>(r.operator||"")==="陳懷恩",unit:"人"},
   "operator翼昱嫈":{label:"執行人員－翼昱嫈",match:r=>(r.operator||"")==="翼昱嫈",unit:"人"},
@@ -2934,6 +2937,7 @@ const GROUPS={
     {label:"陳家閔", match:r=>(r.doctor||"")==="陳家閔"},
     {label:"馬瑞陽", match:r=>(r.doctor||"")==="馬瑞陽"},
     {label:"許恩齊", match:r=>(r.doctor||"")==="許恩齊"},
+    {label:"李彥龍", match:r=>(r.doctor||"")==="李彥龍"},
   ]},
   operator:{label:"執行人員", items:[
     {label:"蘇淑惠", match:r=>(r.operator||"")==="蘇淑惠"},
