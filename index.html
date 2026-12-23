@@ -2279,7 +2279,7 @@ body{
         </table>
       </div>
       <div class="nhi-points-note">
-        ※ 此區為「建議入帳」之試算，不等同實際核付結果；未報到案件不列入。TBNA 僅以 328041 估算。
+        ※ 此區為「建議入帳」之試算，不等同實際核付結果；未報到案件不列入。TBNA 僅以 328041 估算。支付點數依檢查日期及生效日計算；2027/01/01 起，BAL 有勾選且 CT 無時建議 28033C。
       </div>
     </div>
   </section>
@@ -2370,10 +2370,15 @@ function billingCodes(){
     return {codes:[],summary:"支氣管鏡：請先選擇 EBUS「有／無」。"};
   }
 
+  const is2027Onward=!!examDate && examDate>="2027-01-01";
+  const noCtBalCode=(hasBAL && is2027Onward && ctMode==="none")
+    ? ["28033C","診斷性肺泡灌洗術"]
+    : ["28006C","支氣管鏡檢查"];
+
   if(ebus==="無"){
-    codes.push(["28006C","支氣管鏡檢查"]);
+    codes.push(noCtBalCode);
     if(hasBiopsy) codes.push(["28030C","經內視鏡切片"]);
-    summary=`支氣管鏡；無 EBUS；${hasBAL?"BAL（wash）":"無 BAL"}${hasBiopsy?"＋Biopsy":""}`;
+    summary=`支氣管鏡；無 EBUS；${hasBAL?"BAL（wash）":"無 BAL"}${hasBAL&&is2027Onward?"；2027新制建議28033C":""}${hasBiopsy?"＋Biopsy":""}`;
     return {codes,summary};
   }
 
@@ -2399,10 +2404,10 @@ function billingCodes(){
     return {codes,summary};
   }
 
-  codes.push(["28006C","支氣管鏡檢查"]);
+  codes.push(noCtBalCode);
   codes.push(["28029C","內視鏡超音波（內視鏡另計）"]);
   if(hasBiopsy) codes.push(["28030C","經內視鏡切片"]);
-  summary=`支氣管鏡＋EBUS；無 6 個月內 CT；${hasBAL?"BAL（wash）":"無 BAL"}${hasBiopsy?"＋Biopsy":""}`;
+  summary=`支氣管鏡＋EBUS；無 6 個月內 CT；${hasBAL?"BAL（wash）":"無 BAL"}${hasBAL&&is2027Onward?"；2027新制建議28033C":""}${hasBiopsy?"＋Biopsy":""}`;
   return {codes,summary};
 }
 function updateBillingSuggestion(){
@@ -2731,27 +2736,47 @@ function render(){
 
 
 const NHI_POINT_TABLE={
-  "28006C":{name:"支氣管鏡檢查",points:2938},
-  "28029C":{name:"內視鏡超音波",points:750},
-  "28030C":{name:"經內視鏡切片（每一診次）",points:940},
-  "28040B":{name:"支氣管內視鏡超音波",points:7365},
-  "328041":{name:"TBNA（院內碼 328041；對應健保碼 28041B）",points:14198}
+  "28006C":{name:"支氣管鏡檢查"},
+  "28029C":{name:"內視鏡超音波"},
+  "28030C":{name:"經內視鏡切片（每一診次）"},
+  "28033C":{name:"診斷性肺泡灌洗術"},
+  "28040B":{name:"支氣管內視鏡超音波"},
+  "328041":{name:"TBNA（院內碼 328041；對應健保碼 28041B）"}
 };
+
+function pointForCode(code, examDate){
+  const date=String(examDate||"");
+  // 28006C：115/4/1 起由 1,680 點調升至 2,938 點。
+  if(code==="28006C") return date>="2026-04-01" ? 2938 : 1680;
+  // 28033C：116/1/1 起由 1,800 點調升至 3,058 點。
+  if(code==="28033C") return date>="2027-01-01" ? 3058 : 1800;
+  // 28040B：116/1/1 起由 7,365 點調升至 8,623 點。
+  if(code==="28040B") return date>="2027-01-01" ? 8623 : 7365;
+  // TBNA 院內碼 328041 對應健保碼 28041B：
+  // 116/1/1 起由 14,198 點調升至 15,456 點。
+  if(code==="328041") return date>="2027-01-01" ? 15456 : 14198;
+  if(code==="28029C") return 750;
+  if(code==="28030C") return 940;
+  return 0;
+}
 
 function recordBillingCodes(r){
   if(!r || (r.attendance||"")==="未報到") return [];
 
-  // TBNA 使用唯一代碼 328041
+  // TBNA 使用唯一院內代碼 328041（對應健保碼 28041B）
   if((r.exam||"")==="TBNA") return ["328041"];
-
   if((r.exam||"")!=="支氣管鏡") return [];
 
   const codes=[];
   const ebus=r.ebus||"";
   const hasBiopsy=(r.biopsyStatus||"無")==="有";
+  const hasBAL=!!r.bal;
+  const examDate=String(r.date||"");
+  const is2027Onward=!!examDate && examDate>="2027-01-01";
+  const noCtBalCode=(hasBAL && is2027Onward && (r.ctMode||"none")==="none") ? "28033C" : "28006C";
 
   if(ebus==="無"){
-    codes.push("28006C");
+    codes.push(noCtBalCode);
     if(hasBiopsy) codes.push("28030C");
     return codes;
   }
@@ -2765,14 +2790,13 @@ function recordBillingCodes(r){
         return codes;
       }
     }
-    codes.push("28006C","28029C");
+    codes.push(noCtBalCode,"28029C");
     if(hasBiopsy) codes.push("28030C");
     return codes;
   }
 
   return [];
 }
-
 function nhiPoolForMonth(month){
   return records.filter(r=>(r.date||"").slice(0,7)===month);
 }
@@ -2781,9 +2805,16 @@ function nhiPoolForYear(year){
 }
 function calculateNhiPoints(pool){
   const counts={};
-  Object.keys(NHI_POINT_TABLE).forEach(k=>counts[k]=0);
+  const pointsByCode={};
+  const rateValuesByCode={};
+  Object.keys(NHI_POINT_TABLE).forEach(k=>{
+    counts[k]=0;
+    pointsByCode[k]=0;
+    rateValuesByCode[k]=[];
+  });
   let estimatedCases=0;
   let unestimatedCases=0;
+  let totalPoints=0;
 
   pool.forEach(r=>{
     if((r.attendance||"")==="未報到") return;
@@ -2791,21 +2822,23 @@ function calculateNhiPoints(pool){
     if(codes.length){
       estimatedCases++;
       codes.forEach(c=>{
-        if(counts[c]===undefined) counts[c]=0;
+        if(counts[c]===undefined){
+          counts[c]=0;
+          pointsByCode[c]=0;
+          rateValuesByCode[c]=[];
+        }
+        const point=pointForCode(c,r.date);
         counts[c]++;
+        pointsByCode[c]+=point;
+        totalPoints+=point;
+        if(!rateValuesByCode[c].includes(point)) rateValuesByCode[c].push(point);
       });
     }else if((r.name||"").trim()){
       unestimatedCases++;
     }
   });
 
-  let totalPoints=0;
-  Object.entries(counts).forEach(([code,count])=>{
-    const p=NHI_POINT_TABLE[code]?.points||0;
-    totalPoints += count*p;
-  });
-
-  return {counts,estimatedCases,unestimatedCases,totalPoints};
+  return {counts,pointsByCode,rateValuesByCode,estimatedCases,unestimatedCases,totalPoints};
 }
 function fmtInt(n){
   return Number(n||0).toLocaleString("zh-TW",{maximumFractionDigits:0});
@@ -2815,11 +2848,13 @@ function renderNhiRows(result){
   $("nhiPointsBody").innerHTML=codes.map(code=>{
     const info=NHI_POINT_TABLE[code];
     const count=result.counts[code]||0;
-    const subtotal=count*info.points;
+    const subtotal=result.pointsByCode?.[code]||0;
+    const rates=result.rateValuesByCode?.[code]||[];
+    const rateText=rates.length===0?"—":(rates.length===1?fmtInt(rates[0]):"依日期計算");
     return `<tr>
       <td><strong>${code}</strong></td>
       <td>${info.name}</td>
-      <td>${fmtInt(info.points)}</td>
+      <td>${rateText}</td>
       <td>${fmtInt(count)}</td>
       <td><strong>${fmtInt(subtotal)}</strong></td>
     </tr>`;
@@ -2848,8 +2883,17 @@ function updateNhiPointEstimate(){
     compareBox.classList.add("show");
 
     // 表格以兩年度合併次數呈現，詳細年度總額已在上方分開顯示
-    const merged={counts:{},estimatedCases:a.estimatedCases+b.estimatedCases,unestimatedCases:a.unestimatedCases+b.unestimatedCases,totalPoints:a.totalPoints+b.totalPoints};
-    Object.keys(NHI_POINT_TABLE).forEach(c=>merged.counts[c]=(a.counts[c]||0)+(b.counts[c]||0));
+    const merged={
+      counts:{},pointsByCode:{},rateValuesByCode:{},
+      estimatedCases:a.estimatedCases+b.estimatedCases,
+      unestimatedCases:a.unestimatedCases+b.unestimatedCases,
+      totalPoints:a.totalPoints+b.totalPoints
+    };
+    Object.keys(NHI_POINT_TABLE).forEach(c=>{
+      merged.counts[c]=(a.counts[c]||0)+(b.counts[c]||0);
+      merged.pointsByCode[c]=(a.pointsByCode[c]||0)+(b.pointsByCode[c]||0);
+      merged.rateValuesByCode[c]=[...new Set([...(a.rateValuesByCode[c]||[]),...(b.rateValuesByCode[c]||[])])];
+    });
     renderNhiRows(merged);
     return;
   }
